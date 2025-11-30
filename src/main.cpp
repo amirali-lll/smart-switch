@@ -2,11 +2,12 @@
 #include "config.h"
 #include "wifi_config.h"
 #include "ota_config.h"
+#include "mqtt_client.h"
 #include "relay_control.h"
 #include "led_control.h"
 #include "touch_sensor.h"
 
-static RelayState currentRelayState = R1_OFF_R2_ON;
+RelayState currentRelayState = R1_OFF_R2_ON;
 
 void setup()
 {
@@ -21,6 +22,10 @@ void setup()
   // Initialize networking
   connectToWiFi();
   setupOTA();
+  setupMQTT();
+
+  // Publish initial state
+  publishRelayState(currentRelayState);
 
   // Ready indication
   blinkLED(2, 100);
@@ -29,10 +34,12 @@ void setup()
 void loop()
 {
   handleOTA();
+  handleMQTT();
 
   if (isTouchDetected())
   {
     currentRelayState = getNextRelayState(currentRelayState);
     setRelayState(currentRelayState);
+    publishRelayState(currentRelayState);
   }
 }
