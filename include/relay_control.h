@@ -19,5 +19,9 @@ enum RelayState : uint8_t
 void initRelays();
 void setRelayState(RelayState state);
 RelayState getNextRelayState(RelayState current);
+void setRelay1(bool on);
+void setRelay2(bool on);
+bool getRelay1State();
+bool getRelay2State();
 
 #endif // RELAY_CONTROL_H

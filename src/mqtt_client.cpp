@@ -7,8 +7,6 @@
 WiFiClient espClient;
 PubSubClient mqttClient(espClient);
 
-extern RelayState currentRelayState;
-
 void mqttCallback(char *topic, byte *payload, unsigned int length)
 {
     // Convert payload to string
@@ -18,13 +16,33 @@ void mqttCallback(char *topic, byte *payload, unsigned int length)
         message += (char)payload[i];
     }
 
-    // Parse command: "0", "1", "2", or "3"
-    if (message.length() == 1 && message[0] >= '0' && message[0] <= '3')
+    // Handle Relay 1 commands
+    if (strcmp(topic, MQTT_RELAY1_COMMAND_TOPIC) == 0)
     {
-        RelayState newState = static_cast<RelayState>(message[0] - '0');
-        currentRelayState = newState;
-        setRelayState(currentRelayState);
-        publishRelayState(currentRelayState);
+        if (message == "ON")
+        {
+            setRelay1(true);
+            publishRelay1State();
+        }
+        else if (message == "OFF")
+        {
+            setRelay1(false);
+            publishRelay1State();
+        }
+    }
+    // Handle Relay 2 commands
+    else if (strcmp(topic, MQTT_RELAY2_COMMAND_TOPIC) == 0)
+    {
+        if (message == "ON")
+        {
+            setRelay2(true);
+            publishRelay2State();
+        }
+        else if (message == "OFF")
+        {
+            setRelay2(false);
+            publishRelay2State();
+        }
     }
 }
 
@@ -34,7 +52,8 @@ void reconnectMQTT()
     {
         if (mqttClient.connect(MQTT_CLIENT_ID, MQTT_USER, MQTT_PASSWORD))
         {
-            mqttClient.subscribe(MQTT_COMMAND_TOPIC);
+            mqttClient.subscribe(MQTT_RELAY1_COMMAND_TOPIC);
+            mqttClient.subscribe(MQTT_RELAY2_COMMAND_TOPIC);
         }
         else
         {
@@ -59,10 +78,14 @@ void handleMQTT()
     mqttClient.loop();
 }
 
-void publishRelayState(RelayState state)
+void publishRelay1State()
 {
-    char stateStr[2];
-    stateStr[0] = '0' + state;
-    stateStr[1] = '\0';
-    mqttClient.publish(MQTT_STATE_TOPIC, stateStr, true);
+    const char *state = getRelay1State() ? "ON" : "OFF";
+    mqttClient.publish(MQTT_RELAY1_STATE_TOPIC, state, true);
+}
+
+void publishRelay2State()
+{
+    const char *state = getRelay2State() ? "ON" : "OFF";
+    mqttClient.publish(MQTT_RELAY2_STATE_TOPIC, state, true);
 }

@@ -24,8 +24,9 @@ void setup()
   setupOTA();
   setupMQTT();
 
-  // Publish initial state
-  publishRelayState(currentRelayState);
+  // Publish initial states
+  publishRelay1State();
+  publishRelay2State();
 
   // Ready indication
   blinkLED(2, 100);
@@ -40,6 +41,7 @@ void loop()
   {
     currentRelayState = getNextRelayState(currentRelayState);
     setRelayState(currentRelayState);
-    publishRelayState(currentRelayState);
+    publishRelay1State();
+    publishRelay2State();
   }
 }

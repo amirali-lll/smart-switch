@@ -1,5 +1,8 @@
 #include "relay_control.h"
 
+static bool relay1On = false;
+static bool relay2On = false;
+
 void initRelays()
 {
     pinMode(RELAY1_PIN, OUTPUT);
@@ -16,18 +19,26 @@ void setRelayState(RelayState state)
     case BOTH_OFF:
         digitalWrite(RELAY1_PIN, HIGH);
         digitalWrite(RELAY2_PIN, HIGH);
+        relay1On = false;
+        relay2On = false;
         break;
     case R1_OFF_R2_ON:
         digitalWrite(RELAY1_PIN, HIGH);
         digitalWrite(RELAY2_PIN, LOW);
+        relay1On = false;
+        relay2On = true;
         break;
     case R1_ON_R2_OFF:
         digitalWrite(RELAY1_PIN, LOW);
         digitalWrite(RELAY2_PIN, HIGH);
+        relay1On = true;
+        relay2On = false;
         break;
     case BOTH_ON:
         digitalWrite(RELAY1_PIN, LOW);
         digitalWrite(RELAY2_PIN, LOW);
+        relay1On = true;
+        relay2On = true;
         break;
     }
 }
@@ -35,4 +46,26 @@ void setRelayState(RelayState state)
 RelayState getNextRelayState(RelayState current)
 {
     return static_cast<RelayState>((current + 1) % 4);
+}
+
+void setRelay1(bool on)
+{
+    relay1On = on;
+    digitalWrite(RELAY1_PIN, on ? LOW : HIGH); // Active LOW
+}
+
+void setRelay2(bool on)
+{
+    relay2On = on;
+    digitalWrite(RELAY2_PIN, on ? LOW : HIGH); // Active LOW
+}
+
+bool getRelay1State()
+{
+    return relay1On;
+}
+
+bool getRelay2State()
+{
+    return relay2On;
 }
