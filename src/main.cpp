@@ -6,6 +6,7 @@
 #define TOUCH_SENSOR_PIN 2 // GPIO2 (Input, must be HIGH at boot)
 #define RELAY1_PIN 0       // GPIO0 (Output, must be HIGH at boot)
 #define RELAY2_PIN 3       // GPIO3 (Output, NO Serial/Println/Begin allowed!)
+#define LED_PIN  LED_BUILTIN // GPIO16 (Output, Active LOW)
 
 // Variables for touch sensor and relay states
 // lastTouchState = HIGH is correct for the default (untouched) state of the Active LOW sensor.
@@ -44,23 +45,41 @@ void setRelayState(uint8_t state)
 
 void setup()
 {
+
   // Set all pins to output first, ensuring GPIO0 and GPIO1 are HIGH initially.
   pinMode(RELAY1_PIN, OUTPUT);
   pinMode(RELAY2_PIN, OUTPUT);
   pinMode(TOUCH_SENSOR_PIN, INPUT);
+  pinMode(LED_PIN, OUTPUT);
+
+  for (int i = 0; i < 3; i++)
+  {
+    digitalWrite(LED_PIN, LOW); // LED ON (Active LOW)
+    delay(200);
+    digitalWrite(LED_PIN, HIGH); // LED OFF
+    delay(200);
+  }
 
   // Initial safe state: Both relays OFF (HIGH for Active LOW relays)
   relayState = 0;
   setRelayState(relayState);
 
   // All Serial.begin/print/println calls must be removed.
-  // connectToWiFi(); // Only run if you are SURE you don't need the serial pins
-  // setupOTA(); // Same here.
+  connectToWiFi(); // Only run if you are SURE you don't need the serial pins
+  setupOTA(); // Same here.
+  for (int i = 0; i < 2; i++)
+  {
+    digitalWrite(LED_PIN, LOW); // LED ON (Active LOW)
+    delay(100);
+    digitalWrite(LED_PIN, HIGH); // LED OFF
+    delay(100);
+  }
+
 }
 
 void loop()
 {
-  // handleOTA();
+  handleOTA();
 
   // Read touch sensor
   bool touchReading = digitalRead(TOUCH_SENSOR_PIN);
@@ -76,8 +95,4 @@ void loop()
     setRelayState(relayState);
   }
   lastTouchState = touchReading;
-  // // step the relay states every 3 seconds for testing
-  // setRelayState(relayState);
-  // relayState = (relayState + 1) % 4;
-  // delay(1000);
 }
