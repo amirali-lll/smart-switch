@@ -4,8 +4,8 @@
 #include <Arduino.h>
 
 // Pin definitions
-#define RELAY1_PIN 0 // GPIO0 (Active LOW)
-#define RELAY2_PIN 3 // GPIO3 (Active LOW)
+#define RELAY1_PIN 0 // GPIO0 (Active HIGH)
+#define RELAY2_PIN 3 // GPIO3 (Active HIGH)
 
 // Relay states (0=00, 1=01, 2=10, 3=11)
 enum RelayState : uint8_t
