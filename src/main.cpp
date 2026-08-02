@@ -6,11 +6,29 @@
 #include "relay_control.h"
 #include "led_control.h"
 #include "touch_sensor.h"
+#include <Ticker.h>
 
 RelayState currentRelayState = R1_OFF_R2_ON;
 
+// Watchdog timer configuration
+Ticker secondTick;
+volatile int watchdogCount = 0;
+const int WATCHDOG_TIMEOUT = 30; // 30 seconds timeout
+
+void IRAM_ATTR ISRwatchdog()
+{
+  watchdogCount++;
+  if (watchdogCount >= WATCHDOG_TIMEOUT)
+  {
+    ESP.reset();
+  }
+}
+
 void setup()
 {
+  // Initialize watchdog timer
+  secondTick.attach(1, ISRwatchdog);
+
   // Initialize hardware
   initLED();
   initRelays();
@@ -34,6 +52,9 @@ void setup()
 
 void loop()
 {
+  // Reset watchdog counter - device is alive
+  watchdogCount = 0;
+
   handleOTA();
   handleMQTT();
 
